@@ -24,9 +24,14 @@ from sqlalchemy import create_engine, inspect, text
 DB_URL = os.environ.get("DADOS_DB_URL", "postgresql+psycopg2://dados:dados@db:5432/dados")
 FORCAR = os.environ.get("FORCAR_CARGA", "0") == "1"
 
+BASE_INEP = "https://download.inep.gov.br/ideb/resultados"
+PASTA_LOCAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dados", "inep")
+
+# O servidor do INEP recusa conexões de fora do Brasil (o Codespaces roda nos EUA).
+# Por isso as planilhas oficiais estão versionadas em dados/inep/; o download fica como alternativa.
 FONTES_IDEB = {
-    "Anos iniciais (1º ao 5º)": "https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_municipios_2023.zip",
-    "Anos finais (6º ao 9º)": "https://download.inep.gov.br/ideb/resultados/divulgacao_anos_finais_municipios_2023.zip",
+    "Anos iniciais (1º ao 5º)": "divulgacao_anos_iniciais_municipios_2023",
+    "Anos finais (6º ao 9º)": "divulgacao_anos_finais_municipios_2023",
 }
 URL_IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado"
 
@@ -40,13 +45,22 @@ def numero(df: pd.DataFrame, coluna: str | None) -> pd.Series:
     return pd.to_numeric(df[coluna].astype(str).str.replace(",", ".", regex=False), errors="coerce")
 
 
-def ler_ideb(etapa: str, url: str) -> pd.DataFrame:
-    print(f"Baixando {etapa}: {url}")
+def abrir_planilha(nome: str):
+    local = os.path.join(PASTA_LOCAL, f"{nome}.xlsx")
+    if os.path.exists(local):
+        print(f"  lendo arquivo local {os.path.normpath(local)}")
+        return local
+    url = f"{BASE_INEP}/{nome}.zip"
+    print(f"  baixando {url}")
     resposta = requests.get(url, timeout=600)
     resposta.raise_for_status()
     pacote = zipfile.ZipFile(io.BytesIO(resposta.content))
-    planilha = next(n for n in pacote.namelist() if n.endswith(".xlsx"))
-    bruto = pd.read_excel(pacote.open(planilha), header=LINHA_CABECALHO, dtype=str)
+    return pacote.open(next(n for n in pacote.namelist() if n.endswith(".xlsx")))
+
+
+def ler_ideb(etapa: str, nome: str) -> pd.DataFrame:
+    print(f"Ideb {etapa}")
+    bruto = pd.read_excel(abrir_planilha(nome), header=LINHA_CABECALHO, dtype=str)
 
     # Mantém só as linhas de município (código IBGE de 7 dígitos); descarta notas de rodapé.
     bruto["CO_MUNICIPIO"] = bruto["CO_MUNICIPIO"].astype(str).str.replace(r"\.0$", "", regex=True)
@@ -117,7 +131,7 @@ def main() -> None:
         return
 
     municipios = ler_municipios()
-    fato = pd.concat([ler_ideb(etapa, url) for etapa, url in FONTES_IDEB.items()], ignore_index=True)
+    fato = pd.concat([ler_ideb(etapa, nome) for etapa, nome in FONTES_IDEB.items()], ignore_index=True)
 
     # Conferência das chaves entre as duas fontes antes de gravar.
     sem_par = sorted(set(fato["co_municipio"]) - set(municipios["municipio_id"]))

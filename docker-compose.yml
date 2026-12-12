@@ -2,7 +2,10 @@
 # Ambiente de demonstração: senhas simples, porta só no Codespaces (privada por padrão).
 
 x-superset: &superset
-  image: apache/superset:4.1.1
+  build:
+    context: ./docker
+    dockerfile: Dockerfile.superset
+  image: superset-case/superset:4.1.1
   environment:
     SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-demo-troque-esta-chave-em-producao}
     SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
@@ -56,6 +59,7 @@ services:
       FORCAR_CARGA: ${FORCAR_CARGA:-0}
     volumes:
       - ./carga:/carga
+      - ./dados:/dados:ro
     command: ["bash", "-c", "pip install -q -r requirements.txt && python carregar_dados.py"]
     depends_on:
       db:

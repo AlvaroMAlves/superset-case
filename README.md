@@ -35,6 +35,8 @@ IBGE (API JSON) ───┘        dim_municipio + fato_ideb        │
 - **Dataset virtual com as redes de origem** (`Estadual`, `Municipal`): incluir "Pública" junto dobraria a contagem.
 - **Métricas no dataset**, não em cada gráfico: uma regra só para "Ideb médio" ou "% que atingiu a meta".
 - **RLS** por UF: o mesmo dashboard serve à gestão nacional e a um gestor estadual, sem duplicar painel.
+- **Planilhas do INEP versionadas** em `dados/inep/`: o servidor do INEP recusa conexões de fora do Brasil, e o Codespaces roda nos EUA. A carga lê o arquivo local e só baixa se ele não existir.
+- **Imagem do Superset estendida** (`docker/Dockerfile.superset`): a imagem oficial não traz o driver do Postgres.
 - **Cache de 1 dia** no dataset: o Ideb é bienal, então quase toda consulta pode vir do Redis.
 - **Ressalva honesta**: o "Ideb médio" aqui é a média simples entre municípios e redes, sem ponderar por matrículas. Serve para comparar, não substitui o Ideb oficial da UF.
 

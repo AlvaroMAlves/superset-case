@@ -1,5 +1,5 @@
 .env
 __pycache__/
 *.zip
-*.xlsx
 *.ods
+# As planilhas oficiais do INEP em dados/inep/ são versionadas de propósito (o INEP bloqueia acesso de fora do Brasil).
