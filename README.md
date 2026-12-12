@@ -8,7 +8,7 @@ Painel de BI com dados públicos de educação, montado em **Apache Superset** c
 
 ![Dashboard visto pelo admin](docs/img/dashboard_admin.png)
 
-**O mesmo painel visto por um gestor regional:** a regra de RLS restringe a MG, ES e RJ, inclusive as opções dos filtros. Sem nenhum filtro aplicado, o Ideb médio já é 4.72.
+**O mesmo painel visto por um gestor regional:** a regra de RLS restringe aos estados do Sudeste, inclusive as opções dos filtros, sem nenhum filtro aplicado.
 
 ![Dashboard visto pelo gestor do Sudeste](docs/img/dashboard_gestor_sudeste.png)
 
@@ -48,7 +48,7 @@ IBGE (API JSON) ───┘        dim_municipio + fato_ideb        │
 - **Planilhas do INEP versionadas** em `dados/inep/`: o servidor do INEP recusa conexões de fora do Brasil, e o Codespaces roda nos EUA. A carga lê o arquivo local e só baixa se ele não existir.
 - **Imagem do Superset estendida** (`docker/Dockerfile.superset`): a imagem oficial não traz o driver do Postgres.
 - **Cache de 1 dia** no dataset: o Ideb é bienal, então quase toda consulta pode vir do Redis.
-- **RLS com regra única** (`uf_sigla IN (SELECT uf FROM acesso_uf WHERE usuario = '{{ current_username() }}')`): dar acesso a um gestor novo é uma linha na tabela `acesso_uf`, não uma regra e um papel novos. O papel tem só acesso ao dataset (privilégio mínimo), para a regra não ser contornada pelo SQL Lab. O cache respeita o RLS: cada usuário tem a sua chave de cache.
+- **RLS com regra única** (`uf_sigla IN (SELECT uf FROM acesso_uf WHERE usuario = '{{ current_username() }}')`): dar acesso a um gestor novo é uma linha na tabela `acesso_uf`, não uma regra e um papel novos. O papel tem só acesso ao dataset (privilégio mínimo), para a regra não ser contornada pelo SQL Lab. O cache respeita o RLS: cada usuário tem a sua chave de cache. Mas a chave não enxerga o conteúdo de `acesso_uf`: mudança de acesso exige limpar o cache (ou esperar o timeout), senão o gestor vê o resultado antigo.
 - **Tratamento de nulos no ranking**: municípios sem Ideb (participação insuficiente no Saeb) apareciam no topo, porque o banco ordena nulo primeiro em ordem decrescente; o ranking filtra `ideb IS NOT NULL` e usa `RANK()`, que dá a mesma posição a empates.
 - **Ressalva honesta**: o "Ideb médio" aqui é a média simples entre municípios e redes, sem ponderar por matrículas. Serve para comparar, não substitui o Ideb oficial da UF.
 

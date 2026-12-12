@@ -100,7 +100,9 @@ Ligue o **cross-filtering**: clicar numa UF no gráfico de barras filtra o resto
 
 ## 6. Segurança: uma regra de Row Level Security para todos os gestores
 
-Cenário: cada gestor estadual vê só os seus estados, no mesmo painel. Em vez de uma regra e um papel por estado, **uma regra só**, que lê o usuário logado e consulta a tabela `acesso_uf` (criada pela carga: `gestor_sp` vê SP; `gestor_sudeste` vê MG, ES e RJ). Dar acesso a um gestor novo é inserir uma linha nessa tabela.
+Cenário: cada gestor estadual vê só os seus estados, no mesmo painel. Em vez de uma regra e um papel por estado, **uma regra só**, que lê o usuário logado e consulta a tabela `acesso_uf` (criada pela carga: `gestor_sp` vê SP; `gestor_sudeste` vê SP, MG, ES e RJ). Dar acesso a um gestor novo é inserir uma linha nessa tabela.
+
+Atenção ao cache: a chave de cache inclui a cláusula do RLS (por usuário), mas não o conteúdo de `acesso_uf`. Depois de mudar um acesso, limpe o cache de resultados (`docker compose exec redis redis-cli -n 1 FLUSHDB`) ou espere o timeout do dataset.
 
 1. Publique o dashboard (clique em **Draft** ao lado do título).
 2. *Settings > List Roles > +*: papel **Gestor estadual** com uma única permissão:
@@ -115,7 +117,7 @@ Cenário: cada gestor estadual vê só os seus estados, no mesmo painel. Em vez 
      uf_sigla IN (SELECT uf FROM acesso_uf WHERE usuario = '{{ current_username() }}')
      ```
 4. *Settings > List Users > +*: usuários `gestor_sp` e `gestor_sudeste`, cada um com os papéis **Gamma** (ver painéis) + **Gestor estadual** (dataset com a regra).
-5. Entre numa janela anônima com cada usuário: o mesmo painel mostra só SP para um e só MG, ES e RJ para o outro.
+5. Entre numa janela anônima com cada usuário: o mesmo painel mostra só SP para um e os quatro estados do Sudeste para o outro.
 
 A cláusula do RLS é texto livre e o Superset não a valida ao salvar: teste sempre com um usuário real de cada papel.
 

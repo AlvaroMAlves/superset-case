@@ -133,7 +133,7 @@ def criar_acesso_uf(engine) -> None:
         ))
         con.execute(text(
             "INSERT INTO acesso_uf VALUES ('gestor_sp','SP'),"
-            " ('gestor_sudeste','MG'), ('gestor_sudeste','ES'), ('gestor_sudeste','RJ')"
+            " ('gestor_sudeste','SP'), ('gestor_sudeste','MG'), ('gestor_sudeste','ES'), ('gestor_sudeste','RJ')"
             " ON CONFLICT DO NOTHING"
         ))
 
