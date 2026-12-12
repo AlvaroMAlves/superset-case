@@ -1,0 +1,309 @@
+table_name: ideb_municipios
+main_dttm_col: null
+description: null
+default_endpoint: null
+offset: 0
+cache_timeout: 86400
+catalog: dados
+schema: public
+sql: "SELECT\r\n    f.ano,\r\n    f.etapa,\r\n    f.rede,\r\n    m.regiao_nome,\r\n\
+  \    m.uf_sigla,\r\n    m.uf_iso,\r\n    m.uf_nome,\r\n    m.regiao_intermediaria_nome,\r\
+  \n    m.regiao_imediata_nome,\r\n    m.municipio_nome,\r\n    f.co_municipio,\r\n\
+  \    f.ideb,\r\n    f.meta_ideb,\r\n    f.nota_matematica,\r\n    f.nota_portugues,\r\
+  \n    f.nota_media_padronizada,\r\n    f.taxa_aprovacao,\r\n    f.indicador_rendimento\r\
+  \nFROM fato_ideb f\r\nJOIN dim_municipio m ON m.municipio_id = f.co_municipio\r\n\
+  -- \"P\xFAblica\" j\xE1 agrega as redes: manter s\xF3 as de origem evita contar\
+  \ duas vezes\r\nWHERE f.rede IN ('Estadual', 'Municipal')"
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+uuid: 81b2edd2-18da-4e32-bf85-8b47dc021588
+metrics:
+- metric_name: pct_meta_atingida
+  verbose_name: '% que atingiu a meta'
+  metric_type: null
+  expression: AVG(CASE WHEN ideb >= meta_ideb THEN 1.0 WHEN meta_ideb IS NOT NULL
+    AND ideb IS NOT NULL THEN 0.0 END)
+  description: null
+  d3format: .0%
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: nota_mat_media
+  verbose_name: "Nota m\xE9dia em Matem\xE1tica"
+  metric_type: null
+  expression: AVG(nota_matematica)
+  description: null
+  d3format: .1f
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: aprovacao_media
+  verbose_name: "Aprova\xE7\xE3o m\xE9dia (%)"
+  metric_type: null
+  expression: AVG(taxa_aprovacao)
+  description: null
+  d3format: .1f
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: ideb_medio
+  verbose_name: "Ideb m\xE9dio"
+  metric_type: count
+  expression: avg(ideb)
+  description: null
+  d3format: .1f
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: municipios
+  verbose_name: "Munic\xEDpios"
+  metric_type: null
+  expression: "\tCOUNT(DISTINCT co_municipio)"
+  description: null
+  d3format: ',d'
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+columns:
+- column_name: faixa_ideb
+  verbose_name: Faixa do Ideb
+  is_dttm: false
+  is_active: true
+  type: null
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: "CASE WHEN ideb < 4 THEN '1. abaixo de 4'\r\n     WHEN ideb < 5 THEN\
+    \ '2. de 4 a 5'\r\n     WHEN ideb < 6 THEN '3. de 5 a 6'\r\n     ELSE '4. 6 ou\
+    \ mais' END"
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: nota_media_padronizada
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: FLOAT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: taxa_aprovacao
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: FLOAT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: nota_matematica
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: FLOAT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: meta_ideb
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: FLOAT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: indicador_rendimento
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: FLOAT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: nota_portugues
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: FLOAT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: ideb
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: FLOAT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: co_municipio
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: LONGINTEGER
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: ano
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: LONGINTEGER
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: regiao_intermediaria_nome
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: regiao_imediata_nome
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: regiao_nome
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: uf_sigla
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: municipio_nome
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: uf_nome
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: uf_iso
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: etapa
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+- column_name: rede
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: {}
+version: 1.0.0
+database_uuid: b6b1279e-7b9d-4cfa-ab7a-9028d7901314

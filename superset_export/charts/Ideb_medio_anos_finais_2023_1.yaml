@@ -1,0 +1,62 @@
+slice_name: "Ideb m\xE9dio, anos finais, 2023"
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  datasource: 1__table
+  viz_type: big_number_total
+  slice_id: 1
+  metric: ideb_medio
+  adhoc_filters:
+  - clause: WHERE
+    comparator: '2023'
+    datasourceWarning: false
+    expressionType: SIMPLE
+    filterOptionName: filter_hb0hx93ah34_p7snrqbybxd
+    isExtra: false
+    isNew: false
+    operator: ==
+    operatorId: EQUALS
+    sqlExpression: null
+    subject: ano
+  - clause: WHERE
+    comparator: "Anos finais (6\xBA ao 9\xBA)"
+    datasourceWarning: false
+    expressionType: SIMPLE
+    filterOptionName: filter_0ufw91k97k89_87rtkd135tx
+    isExtra: false
+    isNew: false
+    operator: ==
+    operatorId: EQUALS
+    sqlExpression: null
+    subject: etapa
+  header_font_size: 0.4
+  subheader_font_size: 0.15
+  y_axis_format: SMART_NUMBER
+  time_format: smart_date
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: "{\"datasource\":{\"id\":1,\"type\":\"table\"},\"force\":false,\"queries\"\
+  :[{\"filters\":[{\"col\":\"ano\",\"op\":\"==\",\"val\":\"2023\"},{\"col\":\"etapa\"\
+  ,\"op\":\"==\",\"val\":\"Anos finais (6\xBA ao 9\xBA)\"}],\"extras\":{\"having\"\
+  :\"\",\"where\":\"\"},\"applied_time_extras\":{},\"columns\":[],\"metrics\":[\"\
+  ideb_medio\"],\"annotation_layers\":[],\"series_limit\":0,\"order_desc\":true,\"\
+  url_params\":{},\"custom_params\":{},\"custom_form_data\":{}}],\"form_data\":{\"\
+  datasource\":\"1__table\",\"viz_type\":\"big_number_total\",\"slice_id\":1,\"metric\"\
+  :\"ideb_medio\",\"adhoc_filters\":[{\"clause\":\"WHERE\",\"comparator\":\"2023\"\
+  ,\"datasourceWarning\":false,\"expressionType\":\"SIMPLE\",\"filterOptionName\"\
+  :\"filter_hb0hx93ah34_p7snrqbybxd\",\"isExtra\":false,\"isNew\":false,\"operator\"\
+  :\"==\",\"operatorId\":\"EQUALS\",\"sqlExpression\":null,\"subject\":\"ano\"},{\"\
+  clause\":\"WHERE\",\"comparator\":\"Anos finais (6\xBA ao 9\xBA)\",\"datasourceWarning\"\
+  :false,\"expressionType\":\"SIMPLE\",\"filterOptionName\":\"filter_0ufw91k97k89_87rtkd135tx\"\
+  ,\"isExtra\":false,\"isNew\":false,\"operator\":\"==\",\"operatorId\":\"EQUALS\"\
+  ,\"sqlExpression\":null,\"subject\":\"etapa\"}],\"header_font_size\":0.4,\"subheader_font_size\"\
+  :0.15,\"y_axis_format\":\"SMART_NUMBER\",\"time_format\":\"smart_date\",\"extra_form_data\"\
+  :{},\"dashboards\":[1],\"force\":false,\"result_format\":\"json\",\"result_type\"\
+  :\"full\"},\"result_format\":\"json\",\"result_type\":\"full\"}"
+cache_timeout: null
+uuid: 239b45cc-142e-438c-8f85-e852d1ea8f52
+version: 1.0.0
+dataset_uuid: 81b2edd2-18da-4e32-bf85-8b47dc021588

@@ -54,6 +54,8 @@ docker compose logs -f carga   # acompanha a carga
 
 Para refazer a carga: `FORCAR_CARGA=1 docker compose run --rm carga`.
 
+**O dashboard pronto** está em `superset_export/` (YAML exportado do Superset: dataset com as métricas certificadas, os 5 gráficos e o painel). Para importar: compacte a pasta num .zip e use *Dashboards > Import dashboard* (senha do banco: `dados`). A regra de RLS, o papel e os usuários não entram na exportação do Superset: crie-os pelo `docs/GUIA.md`, passo 6.
+
 > Ambiente de demonstração: senhas simples e chave secreta padrão. Em produção, use variáveis de ambiente e um cofre de segredos.
 
 ## Fontes

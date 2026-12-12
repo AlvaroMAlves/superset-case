@@ -1,0 +1,124 @@
+slice_name: "Ranking dos munic\xEDpios, anos finais, 2023"
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  datasource: 1__table
+  viz_type: table
+  query_mode: aggregate
+  groupby:
+  - municipio_nome
+  - uf_sigla
+  - rede
+  time_grain_sqla: P1D
+  temporal_columns_lookup: {}
+  metrics:
+  - expressionType: SQL
+    sqlExpression: RANK() OVER (ORDER BY AVG(ideb) DESC)
+    column: null
+    aggregate: null
+    datasourceWarning: false
+    hasCustomLabel: true
+    label: "Posi\xE7\xE3o"
+    optionName: metric_3ifhgrkiwym_c34q96i8els
+  - ideb_medio
+  - nota_mat_media
+  all_columns: []
+  percent_metrics: []
+  adhoc_filters:
+  - expressionType: SIMPLE
+    subject: ano
+    operator: ==
+    operatorId: EQUALS
+    comparator: 2023
+    clause: WHERE
+    sqlExpression: null
+    isExtra: false
+    isNew: false
+    datasourceWarning: false
+    filterOptionName: filter_8f476kkzf3i_y43o6u8dls
+  - expressionType: SIMPLE
+    subject: etapa
+    operator: ==
+    operatorId: EQUALS
+    comparator: "Anos finais (6\xBA ao 9\xBA)"
+    clause: WHERE
+    sqlExpression: null
+    isExtra: false
+    isNew: false
+    datasourceWarning: false
+    filterOptionName: filter_7kqfrl2n2uf_ge9c8r4qd4v
+  - expressionType: SIMPLE
+    subject: ideb
+    operator: IS NOT NULL
+    operatorId: IS_NOT_NULL
+    comparator: null
+    clause: WHERE
+    sqlExpression: null
+    isExtra: false
+    isNew: false
+    datasourceWarning: false
+    filterOptionName: filter_ewzo8smlwwj_xmi12z8ph9
+  timeseries_limit_metric: ideb_medio
+  order_by_cols: []
+  row_limit: 100
+  server_page_length: 10
+  order_desc: true
+  table_timestamp_format: smart_date
+  allow_render_html: true
+  column_config:
+    "Posi\xE7\xE3o":
+      showCellBars: false
+      colorPositiveNegative: false
+      alignPositiveNegative: false
+      horizontalAlign: right
+  show_cell_bars: true
+  color_pn: true
+  comparison_color_scheme: Green
+  conditional_formatting: []
+  comparison_type: values
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: "{\"datasource\":{\"id\":1,\"type\":\"table\"},\"force\":false,\"queries\"\
+  :[{\"filters\":[{\"col\":\"ano\",\"op\":\"==\",\"val\":2023},{\"col\":\"etapa\"\
+  ,\"op\":\"==\",\"val\":\"Anos finais (6\xBA ao 9\xBA)\"},{\"col\":\"ideb\",\"op\"\
+  :\"IS NOT NULL\"}],\"extras\":{\"having\":\"\",\"where\":\"\"},\"applied_time_extras\"\
+  :{},\"columns\":[\"municipio_nome\",\"uf_sigla\",\"rede\"],\"metrics\":[{\"expressionType\"\
+  :\"SQL\",\"sqlExpression\":\"RANK() OVER (ORDER BY AVG(ideb) DESC)\",\"column\"\
+  :null,\"aggregate\":null,\"datasourceWarning\":false,\"hasCustomLabel\":true,\"\
+  label\":\"Posi\xE7\xE3o\",\"optionName\":\"metric_3ifhgrkiwym_c34q96i8els\"},\"\
+  ideb_medio\",\"nota_mat_media\"],\"orderby\":[[\"ideb_medio\",false]],\"annotation_layers\"\
+  :[],\"row_limit\":100,\"series_limit\":0,\"series_limit_metric\":\"ideb_medio\"\
+  ,\"order_desc\":true,\"url_params\":{},\"custom_params\":{},\"custom_form_data\"\
+  :{},\"post_processing\":[],\"time_offsets\":[]}],\"form_data\":{\"datasource\":\"\
+  1__table\",\"viz_type\":\"table\",\"query_mode\":\"aggregate\",\"groupby\":[\"municipio_nome\"\
+  ,\"uf_sigla\",\"rede\"],\"time_grain_sqla\":\"P1D\",\"temporal_columns_lookup\"\
+  :{},\"metrics\":[{\"expressionType\":\"SQL\",\"sqlExpression\":\"RANK() OVER (ORDER\
+  \ BY AVG(ideb) DESC)\",\"column\":null,\"aggregate\":null,\"datasourceWarning\"\
+  :false,\"hasCustomLabel\":true,\"label\":\"Posi\xE7\xE3o\",\"optionName\":\"metric_3ifhgrkiwym_c34q96i8els\"\
+  },\"ideb_medio\",\"nota_mat_media\"],\"all_columns\":[],\"percent_metrics\":[],\"\
+  adhoc_filters\":[{\"expressionType\":\"SIMPLE\",\"subject\":\"ano\",\"operator\"\
+  :\"==\",\"operatorId\":\"EQUALS\",\"comparator\":2023,\"clause\":\"WHERE\",\"sqlExpression\"\
+  :null,\"isExtra\":false,\"isNew\":false,\"datasourceWarning\":false,\"filterOptionName\"\
+  :\"filter_8f476kkzf3i_y43o6u8dls\"},{\"expressionType\":\"SIMPLE\",\"subject\":\"\
+  etapa\",\"operator\":\"==\",\"operatorId\":\"EQUALS\",\"comparator\":\"Anos finais\
+  \ (6\xBA ao 9\xBA)\",\"clause\":\"WHERE\",\"sqlExpression\":null,\"isExtra\":false,\"\
+  isNew\":false,\"datasourceWarning\":false,\"filterOptionName\":\"filter_7kqfrl2n2uf_ge9c8r4qd4v\"\
+  },{\"expressionType\":\"SIMPLE\",\"subject\":\"ideb\",\"operator\":\"IS NOT NULL\"\
+  ,\"operatorId\":\"IS_NOT_NULL\",\"comparator\":null,\"clause\":\"WHERE\",\"sqlExpression\"\
+  :null,\"isExtra\":false,\"isNew\":false,\"datasourceWarning\":false,\"filterOptionName\"\
+  :\"filter_ewzo8smlwwj_xmi12z8ph9\"}],\"timeseries_limit_metric\":\"ideb_medio\"\
+  ,\"order_by_cols\":[],\"row_limit\":100,\"server_page_length\":10,\"order_desc\"\
+  :true,\"table_timestamp_format\":\"smart_date\",\"allow_render_html\":true,\"column_config\"\
+  :{\"Posi\xE7\xE3o\":{\"showCellBars\":false,\"colorPositiveNegative\":false,\"alignPositiveNegative\"\
+  :false,\"horizontalAlign\":\"right\"}},\"show_cell_bars\":true,\"color_pn\":true,\"\
+  comparison_color_scheme\":\"Green\",\"conditional_formatting\":[],\"comparison_type\"\
+  :\"values\",\"extra_form_data\":{},\"dashboards\":[1],\"force\":false,\"result_format\"\
+  :\"json\",\"result_type\":\"full\"},\"result_format\":\"json\",\"result_type\":\"\
+  full\"}"
+cache_timeout: null
+uuid: 2ab755e7-1cb0-4cfc-b7ec-5d051fe62b32
+version: 1.0.0
+dataset_uuid: 81b2edd2-18da-4e32-bf85-8b47dc021588
