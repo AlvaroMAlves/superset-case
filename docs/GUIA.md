@@ -98,21 +98,26 @@ Escolhas visuais: poucos números grandes no topo, cor só para destacar desvio 
 **Native filters** (ícone de filtro à esquerda): `ano`, `etapa`, `rede`, `regiao_nome`, `uf_sigla` (dependente da região), `municipio_nome`.
 Ligue o **cross-filtering**: clicar numa UF no gráfico de barras filtra o resto.
 
-## 6. Segurança: papel com Row Level Security
+## 6. Segurança: uma regra de Row Level Security para todos os gestores
 
-Cenário: um gestor da rede de São Paulo só pode ver SP.
+Cenário: cada gestor estadual vê só os seus estados, no mesmo painel. Em vez de uma regra e um papel por estado, **uma regra só**, que lê o usuário logado e consulta a tabela `acesso_uf` (criada pela carga: `gestor_sp` vê SP; `gestor_sudeste` vê MG, ES e RJ). Dar acesso a um gestor novo é inserir uma linha nessa tabela.
 
-1. *Settings > List Roles > +*: papel **Gestor SP** com as permissões:
-   `datasource access on [IDEB (Postgres)].[ideb_municipios]`, `can read on Dashboard`, `can read on Chart`, `can dashboard on Superset`, `can explore json on Superset`, `can csv on Superset`.
-   (Alternativa: dar ao usuário os papéis **Gamma** + **Gestor SP**, com o Gestor SP só com o `datasource access`.)
-2. *Settings > Row Level Security > +*:
+1. Publique o dashboard (clique em **Draft** ao lado do título).
+2. *Settings > List Roles > +*: papel **Gestor estadual** com uma única permissão:
+   `datasource access on [IDEB (Postgres)].[ideb_municipios]`.
+   Privilégio mínimo: acesso ao dataset, não ao banco (com `database access`, o usuário poderia consultar as tabelas no SQL Lab e contornar a regra).
+3. *Settings > Row Level Security > +*:
    - Filter type: **Regular**
-   - Tables: `ideb_municipios`
-   - Roles: **Gestor SP**
-   - Clause: `uf_sigla = 'SP'`
-3. *Settings > List Users > +*: usuário `gestor_sp` com o papel **Gestor SP**.
-4. No dashboard, *Edit properties > Access*: inclua o papel **Gestor SP** (ou publique o dashboard).
-5. Entre numa janela anônima como `gestor_sp`: o mesmo painel mostra só SP.
+   - Datasets: `ideb_municipios`
+   - Roles: **Gestor estadual**
+   - Clause (SQL livre, com Jinja):
+     ```sql
+     uf_sigla IN (SELECT uf FROM acesso_uf WHERE usuario = '{{ current_username() }}')
+     ```
+4. *Settings > List Users > +*: usuários `gestor_sp` e `gestor_sudeste`, cada um com os papéis **Gamma** (ver painéis) + **Gestor estadual** (dataset com a regra).
+5. Entre numa janela anônima com cada usuário: o mesmo painel mostra só SP para um e só MG, ES e RJ para o outro.
+
+A cláusula do RLS é texto livre e o Superset não a valida ao salvar: teste sempre com um usuário real de cada papel.
 
 ## 7. Mostrando o cache
 

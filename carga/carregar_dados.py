@@ -124,8 +124,23 @@ def ja_carregado(engine) -> bool:
         return con.execute(text("SELECT COUNT(*) FROM fato_ideb")).scalar() > 0
 
 
+def criar_acesso_uf(engine) -> None:
+    """Tabela usuário -> UF usada pela regra única de RLS (ver docs/GUIA.md, passo 6)."""
+    with engine.begin() as con:
+        con.execute(text(
+            "CREATE TABLE IF NOT EXISTS acesso_uf ("
+            " usuario text NOT NULL, uf text NOT NULL, PRIMARY KEY (usuario, uf))"
+        ))
+        con.execute(text(
+            "INSERT INTO acesso_uf VALUES ('gestor_sp','SP'),"
+            " ('gestor_sudeste','MG'), ('gestor_sudeste','ES'), ('gestor_sudeste','RJ')"
+            " ON CONFLICT DO NOTHING"
+        ))
+
+
 def main() -> None:
     engine = create_engine(DB_URL)
+    criar_acesso_uf(engine)
     if ja_carregado(engine) and not FORCAR:
         print("Dados já carregados. Para refazer: FORCAR_CARGA=1 docker compose run --rm carga")
         return
