@@ -1,0 +1,16 @@
+{
+  "name": "superset-case",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "forwardPorts": [8088],
+  "portsAttributes": {
+    "8088": { "label": "Superset", "onAutoForward": "notify" }
+  },
+  "postStartCommand": "docker compose up -d"
+}

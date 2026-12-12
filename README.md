@@ -1,0 +1,64 @@
+# Ideb por município no Apache Superset
+
+Painel de BI com dados públicos de educação, montado em **Apache Superset** com **camada semântica** (dataset virtual, métricas e colunas calculadas), **Row Level Security** e **cache em Redis**. Tudo sobe com um clique no GitHub Codespaces.
+
+[![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AlvaroMAlves/superset-case)
+
+<!-- Prints: docs/img/dashboard.png e docs/img/dashboard_gestor_sp.png -->
+
+## O problema
+
+Unir **duas fontes públicas com formatos diferentes** num painel confiável:
+
+| Fonte | Formato | Desafios |
+| --- | --- | --- |
+| **INEP**: Ideb, Saeb e aprovação por município (2005 a 2023), anos iniciais e finais | Planilha larga: um bloco de colunas por ano, cabeçalho em várias linhas, notas de rodapé, `-` para ausente | Transformar colunas de ano em linhas; não tratar ausente como zero; **granularidade**: a linha "Pública" já é a soma das redes Estadual e Municipal |
+| **IBGE**: API de localidades | JSON com a hierarquia geográfica | Ligar pelo código de 7 dígitos e conferir os códigos sem par antes de gravar |
+
+## Arquitetura
+
+```text
+INEP (.zip/.xlsx) ─┐
+                   ├─> carga (Python, pandas) ─> Postgres "dados" ─> Superset ─> dashboard
+IBGE (API JSON) ───┘        dim_municipio + fato_ideb        │
+                                                             ├─ Redis (cache de resultados)
+                                                             └─ Postgres "superset" (metadados)
+```
+
+- **`carga/carregar_dados.py`**: baixa, limpa, faz o *unpivot* (formato longo: município x rede x etapa x ano), confere as chaves e grava `dim_municipio` e `fato_ideb` com índices.
+- **`docker/superset_config.py`**: metadados no Postgres, cache de resultados no Redis, Jinja e cross-filter ligados.
+- **`docker/superset-init.sh`**: cria o admin e já cadastra a conexão com o banco.
+- **`docs/GUIA.md`**: o passo a passo do que foi construído dentro do Superset (SQL do dataset, métricas, gráficos, RLS e cache).
+
+## Decisões
+
+- **Dataset virtual com as redes de origem** (`Estadual`, `Municipal`): incluir "Pública" junto dobraria a contagem.
+- **Métricas no dataset**, não em cada gráfico: uma regra só para "Ideb médio" ou "% que atingiu a meta".
+- **RLS** por UF: o mesmo dashboard serve à gestão nacional e a um gestor estadual, sem duplicar painel.
+- **Cache de 1 dia** no dataset: o Ideb é bienal, então quase toda consulta pode vir do Redis.
+- **Ressalva honesta**: o "Ideb médio" aqui é a média simples entre municípios e redes, sem ponderar por matrículas. Serve para comparar, não substitui o Ideb oficial da UF.
+
+## Como rodar
+
+**Codespaces (recomendado):** clique no botão acima. O ambiente sobe o Docker e os serviços sozinho. A primeira carga leva alguns minutos (download do INEP). Depois, abra a porta **8088** na aba *Ports* e entre com `admin` / `admin`.
+
+**Local (com Docker):**
+
+```bash
+docker compose up -d
+docker compose logs -f carga   # acompanha a carga
+# http://localhost:8088  (admin / admin)
+```
+
+Para refazer a carga: `FORCAR_CARGA=1 docker compose run --rm carga`.
+
+> Ambiente de demonstração: senhas simples e chave secreta padrão. Em produção, use variáveis de ambiente e um cofre de segredos.
+
+## Fontes
+
+- INEP, [Ideb: resultados por município](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados) (arquivos `divulgacao_anos_iniciais_municipios_2023` e `divulgacao_anos_finais_municipios_2023`).
+- IBGE, [API de localidades](https://servicodados.ibge.gov.br/api/docs/localidades).
+
+---
+
+Feito por **Alvaro Martins Alves**, analista de dados, ex-professor de Matemática. A carga de dados, a escolha da granularidade e as métricas seguem o mesmo raciocínio que usei em projetos de BI de custos em indústria: duas fontes, uma chave, e a conferência dos totais antes do painel.
