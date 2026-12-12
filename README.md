@@ -66,7 +66,7 @@ docker compose logs -f carga   # acompanha a carga
 
 Para refazer a carga: `FORCAR_CARGA=1 docker compose run --rm carga`.
 
-**O dashboard pronto** está em `superset_export/` (YAML exportado do Superset: dataset com as métricas certificadas, os 5 gráficos e o painel). Para importar: compacte a pasta num .zip e use *Dashboards > Import dashboard* (senha do banco: `dados`). A regra de RLS, o papel e os usuários não entram na exportação do Superset: crie-os pelo `docs/GUIA.md`, passo 6.
+**O ambiente sobe pronto:** na primeira subida, `docker/provisionar.py` importa o painel exportado em `superset_export/` (dataset com as métricas certificadas, os 5 gráficos e o dashboard) e cria o papel **Gestor estadual**, a regra de RLS e os usuários de teste `gestor_sp` e `gestor_sudeste` (senha `gestor123`). Entre como um deles para ver o RLS funcionando. O passo a passo manual está em `docs/GUIA.md`.
 
 > Limitação conhecida: logo depois de trocar de usuário no mesmo navegador, um gráfico pode mostrar "Unexpected error" na primeira carga; recarregar resolve. Os dados chegam corretos pela API (testado): é estado guardado no navegador pela sessão anterior.
 
@@ -79,6 +79,6 @@ Para refazer a carga: `FORCAR_CARGA=1 docker compose run --rm carga`.
 
 ---
 
-**Como foi feito:** a infraestrutura (Docker, configuração do Superset) e a carga de dados foram desenvolvidas com apoio de IA (Claude Code), com revisão e decisões minhas; o dataset, as métricas, o dashboard e as regras de acesso foram montados por mim no Superset.
+**Como foi feito:** o dataset, as métricas, os gráficos, o dashboard, os filtros e as regras de acesso foram montados por mim, à mão, na interface do Superset. Depois exportei o painel (`superset_export/`) para que ele possa ser reproduzido: ao subir o ambiente, um script importa essa exportação e recria o papel, a regra de RLS e os usuários de teste que configurei. A infraestrutura (Docker, configuração do Superset), a carga de dados e esse script de reprodução foram desenvolvidos com apoio de IA (Claude Code), com revisão e decisões minhas.
 
 Feito por **Alvaro Martins Alves**, analista de dados, ex-professor de Matemática. A carga de dados, a escolha da granularidade e as métricas seguem o mesmo raciocínio que usei em projetos de BI de custos em indústria: duas fontes, uma chave, e a conferência dos totais antes do painel.
