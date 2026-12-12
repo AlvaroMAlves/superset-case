@@ -4,7 +4,17 @@ Painel de BI com dados públicos de educação, montado em **Apache Superset** c
 
 [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AlvaroMAlves/superset-case)
 
-<!-- Prints: docs/img/dashboard.png e docs/img/dashboard_gestor_sp.png -->
+**Visão nacional (admin):** Ideb médio de 4.77 nos anos finais em 2023.
+
+![Dashboard visto pelo admin](docs/img/dashboard_admin.png)
+
+**O mesmo painel visto por um gestor regional:** a regra de RLS restringe a MG, ES e RJ, inclusive as opções dos filtros. Sem nenhum filtro aplicado, o Ideb médio já é 4.72.
+
+![Dashboard visto pelo gestor do Sudeste](docs/img/dashboard_gestor_sudeste.png)
+
+**Uma regra de RLS para todos os gestores**, lendo o usuário logado e a tabela de acesso:
+
+![Regra de Row Level Security](docs/img/rls.png)
 
 ## O problema
 
@@ -38,6 +48,8 @@ IBGE (API JSON) ───┘        dim_municipio + fato_ideb        │
 - **Planilhas do INEP versionadas** em `dados/inep/`: o servidor do INEP recusa conexões de fora do Brasil, e o Codespaces roda nos EUA. A carga lê o arquivo local e só baixa se ele não existir.
 - **Imagem do Superset estendida** (`docker/Dockerfile.superset`): a imagem oficial não traz o driver do Postgres.
 - **Cache de 1 dia** no dataset: o Ideb é bienal, então quase toda consulta pode vir do Redis.
+- **RLS com regra única** (`uf_sigla IN (SELECT uf FROM acesso_uf WHERE usuario = '{{ current_username() }}')`): dar acesso a um gestor novo é uma linha na tabela `acesso_uf`, não uma regra e um papel novos. O papel tem só acesso ao dataset (privilégio mínimo), para a regra não ser contornada pelo SQL Lab. O cache respeita o RLS: cada usuário tem a sua chave de cache.
+- **Tratamento de nulos no ranking**: municípios sem Ideb (participação insuficiente no Saeb) apareciam no topo, porque o banco ordena nulo primeiro em ordem decrescente; o ranking filtra `ideb IS NOT NULL` e usa `RANK()`, que dá a mesma posição a empates.
 - **Ressalva honesta**: o "Ideb médio" aqui é a média simples entre municípios e redes, sem ponderar por matrículas. Serve para comparar, não substitui o Ideb oficial da UF.
 
 ## Como rodar
@@ -55,6 +67,8 @@ docker compose logs -f carga   # acompanha a carga
 Para refazer a carga: `FORCAR_CARGA=1 docker compose run --rm carga`.
 
 **O dashboard pronto** está em `superset_export/` (YAML exportado do Superset: dataset com as métricas certificadas, os 5 gráficos e o painel). Para importar: compacte a pasta num .zip e use *Dashboards > Import dashboard* (senha do banco: `dados`). A regra de RLS, o papel e os usuários não entram na exportação do Superset: crie-os pelo `docs/GUIA.md`, passo 6.
+
+> Limitação conhecida: logo depois de trocar de usuário no mesmo navegador, um gráfico pode mostrar "Unexpected error" na primeira carga; recarregar resolve. Os dados chegam corretos pela API (testado): é estado guardado no navegador pela sessão anterior.
 
 > Ambiente de demonstração: senhas simples e chave secreta padrão. Em produção, use variáveis de ambiente e um cofre de segredos.
 
