@@ -63,4 +63,6 @@ Para refazer a carga: `FORCAR_CARGA=1 docker compose run --rm carga`.
 
 ---
 
+**Como foi feito:** a infraestrutura (Docker, configuração do Superset) e a carga de dados foram desenvolvidas com apoio de IA (Claude Code), com revisão e decisões minhas; o dataset, as métricas, o dashboard e as regras de acesso foram montados por mim no Superset.
+
 Feito por **Alvaro Martins Alves**, analista de dados, ex-professor de Matemática. A carga de dados, a escolha da granularidade e as métricas seguem o mesmo raciocínio que usei em projetos de BI de custos em indústria: duas fontes, uma chave, e a conferência dos totais antes do painel.
