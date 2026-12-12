@@ -1,5 +1,5 @@
 database_name: IDEB (Postgres)
-sqlalchemy_uri: postgresql+psycopg2://dados:XXXXXXXXXX@db:5432/dados
+sqlalchemy_uri: postgresql+psycopg2://dados:dados@db:5432/dados
 cache_timeout: null
 expose_in_sqllab: true
 allow_run_async: false

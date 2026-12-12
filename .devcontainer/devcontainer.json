@@ -10,6 +10,7 @@
     "memory": "8gb"
   },
   "forwardPorts": [8088],
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
   "portsAttributes": {
     "8088": { "label": "Superset", "onAutoForward": "notify" }
   },

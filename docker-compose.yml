@@ -13,6 +13,8 @@ x-superset: &superset
   volumes:
     - ./docker/superset_config.py:/app/pythonpath/superset_config.py:ro
     - ./docker/superset-init.sh:/app/superset-init.sh:ro
+    - ./docker/provisionar.py:/app/provisionar.py:ro
+    - ./superset_export:/app/superset_export:ro
   depends_on:
     db:
       condition: service_healthy
