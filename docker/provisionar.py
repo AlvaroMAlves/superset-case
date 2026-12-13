@@ -6,12 +6,10 @@ se o painel já existe, não importa de novo (para não sobrescrever o que foi e
 from __future__ import annotations
 
 import os
-import zipfile
 
 from superset.app import create_app
 
 EXPORT_DIR = "/app/superset_export"
-ZIP_PATH = "/tmp/dashboard_ideb.zip"
 DATASET = "ideb_municipios"
 PAPEL = "Gestor estadual"
 CLAUSULA = "uf_sigla IN (SELECT uf FROM acesso_uf WHERE usuario = '{{ current_username() }}')"
@@ -24,14 +22,16 @@ SENHA_GESTORES = os.environ.get("GESTOR_PASSWORD", "gestor123")
 app = create_app()
 
 
-def montar_zip() -> None:
-    """A importação do Superset espera um .zip com uma pasta raiz; os YAML ficam soltos no repositório."""
-    with zipfile.ZipFile(ZIP_PATH, "w") as z:
-        for raiz, _, arquivos in os.walk(EXPORT_DIR):
-            for nome in arquivos:
-                if nome.endswith(".yaml"):
-                    caminho = os.path.join(raiz, nome)
-                    z.write(caminho, os.path.join("dashboard_export", os.path.relpath(caminho, EXPORT_DIR)))
+def ler_exportacao() -> dict[str, str]:
+    """Arquivos YAML da exportação, no formato que o importador espera: {caminho relativo: conteúdo}."""
+    conteudos = {}
+    for raiz, _, arquivos in os.walk(EXPORT_DIR):
+        for nome in arquivos:
+            if nome.endswith(".yaml"):
+                caminho = os.path.join(raiz, nome)
+                with open(caminho, encoding="utf-8") as f:
+                    conteudos[os.path.relpath(caminho, EXPORT_DIR).replace(os.sep, "/")] = f.read()
+    return conteudos
 
 
 with app.app_context():
@@ -43,9 +43,7 @@ with app.app_context():
 
     # 1. Painel, gráficos, dataset (com métricas) e conexão, a partir da exportação versionada.
     if db.session.query(Dashboard).count() == 0:
-        montar_zip()
-        with open(ZIP_PATH, "rb") as f:
-            ImportDashboardsCommand({"dashboard_ideb.zip": f.read()}, overwrite=True).run()
+        ImportDashboardsCommand(ler_exportacao(), overwrite=True).run()
         print("Painel importado.")
     else:
         print("Painel já existe: importação pulada.")
