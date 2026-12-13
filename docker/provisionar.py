@@ -39,11 +39,13 @@ with app.app_context():
     from superset.connectors.sqla.models import RowLevelSecurityFilter, SqlaTable
     from superset.extensions import db, security_manager as sm
     from superset.models.dashboard import Dashboard
-    from superset.utils.core import RowLevelSecurityFilterType
+    from superset.utils.core import RowLevelSecurityFilterType, override_user
 
     # 1. Painel, gráficos, dataset (com métricas) e conexão, a partir da exportação versionada.
+    #    O importador registra o usuário atual como dono: aqui, o admin.
     if db.session.query(Dashboard).count() == 0:
-        ImportDashboardsCommand(ler_exportacao(), overwrite=True).run()
+        with override_user(sm.find_user(username="admin")):
+            ImportDashboardsCommand(ler_exportacao(), overwrite=True).run()
         print("Painel importado.")
     else:
         print("Painel já existe: importação pulada.")
