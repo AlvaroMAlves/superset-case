@@ -4,6 +4,8 @@ Painel de BI com dados públicos de educação, montado em **Apache Superset** c
 
 [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AlvaroMAlves/superset-case)
 
+![Demonstração: o admin vê o Brasil inteiro e filtra o Nordeste; o gestor do Sudeste, no mesmo painel, só vê os seus estados](docs/img/demo.gif)
+
 **Visão nacional (admin):** Ideb médio de 4.77 nos anos finais em 2023.
 
 ![Dashboard visto pelo admin](docs/img/dashboard_admin.png)
