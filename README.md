@@ -56,6 +56,10 @@ IBGE (API JSON) ───┘        dim_municipio + fato_ideb        │
 
 **Codespaces (recomendado):** clique no botão acima. O ambiente sobe o Docker e os serviços sozinho. A primeira carga leva alguns minutos (download do INEP). Depois, abra a porta **8088** na aba *Ports* e entre com `admin` / `admin`.
 
+> **Deu erro 401 ao abrir a porta?** O ambiente subiu, mas o GitHub não reconheceu o login do navegador na porta privada. Na aba *Ports*, clique com o botão direito na **8088** > *Port Visibility* > **Public** e abra de novo. Depois do uso, volte para *Private* ou pare o Codespace, porque as senhas são de demonstração.
+>
+> Não quer rodar nada? Os prints no começo desta página mostram o painel visto pelo admin, o mesmo painel visto por um gestor regional e a regra de RLS.
+
 **Local (com Docker):**
 
 ```bash
